@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 موزیک‌خانه</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Tahoma, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* هدر */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #e94560;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #e94560, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #888;
+            margin-top: 8px;
+        }
+
+        /* دکمه مدیریت */
+        .admin-btn {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 12px;
+            background: linear-gradient(90deg, #e94560, #c23152);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .admin-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .admin-btn.active {
+            background: #2ecc71;
+        }
+
+        /* پنل مدیریت */
+        .admin-panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            display: none;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .admin-panel.show {
+            display: block;
+        }
+
+        .admin-panel h3 {
+            color: #e94560;
+            margin-bottom: 15px;
+        }
+
+        .upload-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .upload-row input[type="file"] {
+            display: none;
+        }
+
+        .file-label {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 2px dashed #555;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            color: #aaa;
+            transition: 0.3s;
+        }
+
+        .file-label:hover {
+            border-color: #e94560;
+        }
+
+        .file-label.has-file {
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+
+        .upload-row input[type="text"] {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            outline: none;
+        }
+
+        .upload-row input[type="text"]:focus {
+            border-color: #e94560;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #e94560, #c23152);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #2ecc71;
+            color: #fff;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #e94560;
+            color: #e94560;
+            padding: 6px 16px;
+        }
+
+        .btn-outline:hover {
+            background: #e94560;
+            color: #fff;
+        }
+
+        .btn-outline:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 5px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            float: left;
+        }
+
+        /* لیست آهنگ‌ها */
+        .songs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .song-card {
+            background: rgba(255,255,255,0.04);
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: 0.3s;
+        }
+
+        .song-card:hover {
+            background: rgba(255,255,255,0.07);
+            transform: translateY(-3px);
+        }
+
+        .song-card .title {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .song-card .artist {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin: 4px 0 10px;
+        }
+
+        .song-card .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .song-card .actions .btn {
+            flex: 1;
+            min-width: 60px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px 0;
+            color: #555;
+            grid-column: 1/-1;
+        }
+
+        .empty .icon {
+            font-size: 3rem;
+        }
+
+        /* پلیر */
+        .player-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .player-box.show {
+            display: block;
+        }
+
+        .player-box .now-playing {
+            color: #e94560;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .player-box audio {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .player-box .close-player {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 4px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            float: left;
+            margin-top: 5px;
+        }
+
+        /* مودال رمز */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #1a1a2e;
+            padding: 35px;
+            border-radius: 18px;
+            max-width: 380px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .modal-box h2 {
+            margin-bottom: 5px;
+        }
+
+        .modal-box p {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+        }
+
+        .modal-box input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            text-align: center;
+            font-size: 1.1rem;
+            outline: none;
+            margin-bottom: 12px;
+            letter-spacing: 3px;
+        }
+
+        .modal-box input:focus {
+            border-color: #e94560;
+        }
+
+        .modal-box .error {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            display: none;
+            margin-bottom: 10px;
+        }
+
+        .modal-box .error.show {
+            display: block;
+        }
+
+        .modal-box .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-box .btn-group .btn {
+            flex: 1;
+        }
+
+        .footer {
+            text-align: center;
+            color: #444;
+            padding: 25px 0 10px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: 30px;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+            .upload-row { flex-direction: column; }
+            .songs-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- هدر -->
+    <div class="header">
+        <h1>🎵 موزیک‌خانه</h1>
+        <p>پخش و دانلود آهنگ — بدون دیتابیس</p>
+    </div>
+
+    <!-- دکمه مدیریت -->
+    <button class="admin-btn" id="adminToggle">🔐 پنل مدیریت</button>
+
+    <!-- پنل مدیریت -->
+    <div class="admin-panel" id="adminPanel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:15px;">
+            <h3 style="margin:0;">🔐 مدیریت آهنگ‌ها</h3>
+            <button class="logout-btn" id="logoutBtn">🚪 خروج</button>
+        </div>
+        <div class="upload-row">
+            <label class="file-label" id="fileLabel" for="fileInput">📂 انتخاب MP3</label>
+            <input type="file" id="fileInput" accept=".mp3">
+            <input type="text" id="artistInput" placeholder="نام خواننده">
+            <button class="btn btn-primary" id="uploadBtn">➕ افزودن</button>
+        </div>
+        <div style="margin-top:12px; font-size:0.8rem; color:#555;">
+            🔑 رمز: <strong style="color:#e94560;">admin123</strong>
+        </div>
+    </div>
+
+    <!-- پلیر -->
+    <div class="player-box" id="playerBox">
+        <div class="now-playing" id="nowPlaying">🎶 در حال پخش...</div>
+        <audio id="audioPlayer" controls></audio>
+        <button class="close-player" id="closePlayer">✕ بستن</button>
+    </div>
+
+    <!-- لیست آهنگ‌ها -->
+    <div class="songs-grid" id="songsGrid">
+        <div class="empty">
+            <div class="icon">🎵</div>
+            <h3>هنوز آهنگی نیست</h3>
+            <p>وارد پنل مدیریت شو و آهنگ اضافه کن</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        ساخته شده با ❤️ — بدون دیتابیس
+    </div>
+</div>
+
+<!-- مودال رمز -->
+<div class="modal" id="passwordModal">
+    <div class="modal-box">
+        <h2>🔐 ورود به مدیریت</h2>
+        <p>رمز مدیریت را وارد کن</p>
+        <input type="password" id="passwordInput" placeholder="رمز">
+        <div class="error" id="errorMsg">❌ رمز اشتباه است!</div>
+        <div class="btn-group">
+            <button class="btn btn-danger" id="modalCancel">لغو</button>
+            <button class="btn btn-primary" id="modalConfirm">ورود</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== تنظیمات =====
+    const PASSWORD = 'admin123';
+    const STORAGE_KEY = 'songs';
+
+    // ===== وضعیت =====
+    let loggedIn = false;
+
+    // ===== خواندن و ذخیره =====
+    function getSongs() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        if (!data) return [];
+        try { return JSON.parse(data); }
+        catch { return []; }
+    }
+
+    function saveSongs(songs) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+    }
+
+    // ===== رندر =====
+    function render() {
+        const songs = getSongs();
+        const grid = document.getElementById('songsGrid');
+
+        if (songs.length === 0) {
+            grid.innerHTML = `
+                <div class="empty">
+                    <div class="icon">🎵</div>
+                    <h3>هنوز آهنگی نیست</h3>
+                    <p>وارد پنل مدیریت شو و آهنگ اضافه کن</p>
+                </div>
+            `;
+            return;
+        }
+
+        let html = '';
+        songs.forEach((song, index) => {
+            const isSample = song.url === '#';
+            const playDisabled = isSample ? 'disabled' : '';
+            const downloadDisabled = isSample ? 'disabled style="opacity:0.4; pointer-events:none;"' : '';
+
+            html += `
+                <div class="song-card">
+                    <div class="title">${escapeHtml(song.title)}</div>
+                    <div class="artist">${song.artist ? '🎤 ' + escapeHtml(song.artist) : 'ناشناس'}</div>
+                    <div class="actions">
+                        <button class="btn btn-outline" onclick="playSong(${index})" ${playDisabled}>▶ پخش</button>
+                        <a href="${song.url}" class="btn btn-success" download ${downloadDisabled}>⬇ دانلود</a>
+                        ${loggedIn ? `<button class="btn btn-danger" onclick="deleteSong(${index})">🗑</button>` : ''}
+                    </div>
+                </div>
+            `;
+        });
+
+        grid.innerHTML = html;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // ===== پخش =====
+    function playSong(index) {
+        const songs = getSongs();
+        const song = songs[index];
+        if (!song || song.url === '#') {
+            alert('این آهنگ نمونه است و قابل پخش نیست.');
+            return;
+        }
+
+        const player = document.getElementById('playerBox');
+        const audio = document.getElementById('audioPlayer');
+        const now = document.getElementById('nowPlaying');
+
+        audio.src = song.url;
+        now.textContent = `🎶 ${song.title} ${song.artist ? '- ' + song.artist : ''}`;
+        player.classList.add('show');
+        audio.play();
+    }
+
+    // ===== حذف =====
+    function deleteSong(index) {
+        if (!loggedIn) {
+            alert('برای حذف باید وارد پنل مدیریت بشی!');
+            return;
+        }
+        if (!confirm('آهنگ حذف شود؟')) return;
+        const songs = getSongs();
+        songs.splice(index, 1);
+        saveSongs(songs);
+        render();
+    }
+
+    // ===== اضافه کردن =====
+    function addSong() {
+        if (!loggedIn) {
+            alert('لطفاً اول وارد پنل مدیریت شو!');
+            return;
+        }
+
+        const fileInput = document.getElementById('fileInput');
+        const artistInput = document.getElementById('artistInput');
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert('لطفاً یک فایل MP3 انتخاب کن.');
+            return;
+        }
+
+        const url = URL.createObjectURL(file);
+        const title = file.name.replace(/\.[^.]+$/, '');
+        const artist = artistInput.value.trim() || 'ناشناس';
+
+        const songs = getSongs();
+        songs.push({ id: Date.now(), title, artist, url, plays: 0 });
+        saveSongs(songs);
+
+        fileInput.value = '';
+        artistInput.value = '';
+        document.getElementById('fileLabel').textContent = '📂 انتخاب MP3';
+        document.getElementById('fileLabel').classList.remove('has-file');
+
+        render();
+        alert('✅ آهنگ اضافه شد!');
+    }
+
+    // ===== مدیریت رمز =====
+    function showModal() {
+        document.getElementById('passwordModal').classList.add('show');
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('errorMsg').classList.remove('show');
+        document.getElementById('passwordInput').focus();
+    }
+
+    function hideModal() {
+        document.getElementById('passwordModal').classList.remove('show');
+    }
+
+    function confirmPassword() {
+        const input = document.getElementById('passwordInput').value;
+        if (input === PASSWORD) {
+            loggedIn = true;
+            hideModal();
+            document.getElementById('adminPanel').classList.add('show');
+            document.getElementById('adminToggle').textContent = '🔓 مدیریت (فعال)';
+            document.getElementById('adminToggle').classList.add('active');
+            render();
+            alert('✅ به پنل مدیریت خوش آمدی!');
+        } else {
+            document.getElementById('errorMsg').classList.add('show');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordInput').focus();
+        }
+    }
+
+    function logout() {
+        if (!confirm('خارج میشوی؟')) return;
+        loggedIn = false;
+        document.getElementById('adminPanel').classList.remove('show');
+        document.getElementById('adminToggle').textContent = '🔐 پنل مدیریت';
+        document.getElementById('adminToggle').classList.remove('active');
+        render();
+    }
+
+    // ===== رویدادها =====
+    document.addEventListener('DOMContentLoaded', function() {
+        // نمونه آهنگ
+        const songs = getSongs();
+        if (songs.length === 0) {
+            saveSongs([
+                { id: 1, title: 'آهنگ نمونه ۱', artist: 'نمونه', url: '#', plays: 0 },
+                { id: 2, title: 'آهنگ نمونه ۲', artist: 'نمونه', url: '#', plays: 0 }
+            ]);
+        }
+        render();
+
+        document.getElementById('adminToggle').addEventListener('click', function() {
+            if (loggedIn) {
+                document.getElementById('adminPanel').classList.toggle('show');
+            } else {
+                showModal();
+            }
+        });
+
+        document.getElementById('modalConfirm').addEventListener('click', confirmPassword);
+        document.getElementById('modalCancel').addEventListener('click', hideModal);
+        document.getElementById('passwordInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') confirmPassword();
+            if (e.key === 'Escape') hideModal();
+        });
+        document.getElementById('passwordModal').addEventListener('click', function(e) {
+            if (e.target === this) hideModal();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        document.getElementById('uploadBtn').addEventListener('click', addSong);
+
+        document.getElementById('closePlayer').addEventListener('click', function() {
+            const audio = document.getElementById('audioPlayer');
+            audio.pause();
+            audio.src = '';
+            document.getElementById('playerBox').classList.remove('show');
+        });
+
+        document.getElementById('fileInput').addEventListener('change', function() {
+            const label = document.getElementById('fileLabel');
+            if (this.files && this.files.length > 0) {
+                label.textContent = '🎵 ' + this.files[0].name;
+                label.classList.add('has-file');
+            } else {
+                label.textContent = '📂 انتخاب MP3';
+                label.classList.remove('has-file');
+            }
+        });
+    });
+
+    window.playSong = playSong;
+    window.deleteSong = deleteSong;
+</script>
+
+</body>
+</html>
